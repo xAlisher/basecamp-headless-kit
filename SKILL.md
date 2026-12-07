@@ -29,7 +29,9 @@ environment wins): `HEADLESS_ROOT` (compositor + runs, default `$TMPDIR/basecamp
 profiles, so give it room), `LOGOS_INSPECTOR_FRAMEWORK` (logos-qt-mcp's `framework.mjs`, default
 `$HEADLESS_ROOT/result-mcp/test-framework/framework.mjs`), `DEMO_TTS_DIR` (the Kokoro model files, default
 `~/.local/share/kokoro`) and `DEMO_PYTHON` (a python with `kokoro_onnx`), `DEMO_FONT` (captions; default: the
-system's bold sans).
+system's bold sans), `DEMO_CAPTIONS=top-right` (captions top right instead of bottom left, for flows whose
+toasts or sheet buttons sit at the bottom). Long films are fine: the cursor path is burned in chunks of 15
+moves, because one expression for a whole film overflows ffmpeg's evaluator.
 
 ## Recipe
 

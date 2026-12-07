@@ -8,7 +8,7 @@ taps = [(float(l[1]),) + tuple(map(float, l[2].split())) for l in lines if l[0] 
 moves = [(float(l[1]),) + tuple(map(float, l[2].split())) for l in lines if l[0] == "move"]
 GLIDE = 0.8      # demo.sh waits 0.9 s after logging a move, so the click lands after it
 FPS = 30         # the app is filmed at 10 fps; the cursor is drawn at 30
-def path(axis, start):
+def path(axis, start, moves=moves):
     # Hold, then glide to each move's target with a smootherstep ease along a gentle arc (a hand
     # doesn't move a mouse in a ruler line), then hold there.
     segs, cx, cy = [], start[0], start[1]
@@ -26,21 +26,31 @@ def path(axis, start):
         arc = f"sin(PI*{ease})"
         expr = f"if(lt(t,{a:.3f}),{p0:.1f},if(lt(t,{b:.3f}),{p0:.1f}+({d:.1f})*{ease}+({n:.1f})*{arc},{expr}))"
     return expr
+# DEMO_CAPTIONS=top-right moves captions off the bottom edge, where toasts and sheet buttons live.
+CAP_XY = "x=w-tw-36:y=36" if os.environ.get("DEMO_CAPTIONS") == "top-right" else "x=28:y=h-th-44"
 f, chain, i = [f"[0:v]fps={FPS}[b0]"], "[b0]", 0
 font_esc = font.replace("\\", "\\\\").replace(":", "\\:").replace("'", "\\'")
 for k, (t, text) in enumerate(caps):
     if not text.strip(): continue
     t2 = caps[k + 1][0] if k + 1 < len(caps) else end
     txt = text.replace("\\", "\\\\").replace(":", "\\:").replace("'", "’")
-    f.append(f"{chain}drawtext=fontfile='{font_esc}':text='{txt}':fontsize=26:fontcolor=white:box=1:boxcolor=0x111418@0.88:boxborderw=16:x=28:y=h-th-44:enable='between(t,{t:.2f},{t2:.2f})'[c{i}]")
+    f.append(f"{chain}drawtext=fontfile='{font_esc}':text='{txt}':fontsize=26:fontcolor=white:box=1:boxcolor=0x111418@0.88:boxborderw=16:{CAP_XY}:enable='between(t,{t:.2f},{t2:.2f})'[c{i}]")
     chain = f"[c{i}]"; i += 1
 for j, (t, x, y) in enumerate(taps):
     f.append(f"{chain}[1:v]overlay=x={x-36:.0f}:y={y-36:.0f}:enable='between(t,{t:.2f},{t+0.7:.2f})'[c{i}]")
     chain = f"[c{i}]"; i += 1
 if cursor and moves:
+    # One overlay per chunk of moves, so each expression stays short enough for ffmpeg's
+    # evaluator: a film with ~150 moves failed as a single nested if() (2026-12-07).
+    CH = 15
     start = (640.0, 420.0)
-    f.append(f"{chain}[2:v]overlay=x='{path(0, start)}':y='{path(1, start)}':eval=frame[c{i}]")
-    chain = f"[c{i}]"; i += 1
+    for k in range(0, len(moves), CH):
+        part = moves[k:k + CH]
+        s0 = start if k == 0 else (moves[k - 1][1], moves[k - 1][2])
+        a = 0.0 if k == 0 else part[0][0]
+        b = moves[k + CH][0] if k + CH < len(moves) else end + 1
+        f.append(f"{chain}[2:v]overlay=x='{path(0, s0, part)}':y='{path(1, s0, part)}':eval=frame:enable='gte(t,{a:.3f})*lt(t,{b:.3f})'[c{i}]")
+        chain = f"[c{i}]"; i += 1
 cmd = [os.environ.get("DEMO_FFMPEG", "ffmpeg"), "-v", "error", "-y", "-i", src, "-loop", "1", "-i", ring] + (["-loop", "1", "-i", cursor] if cursor and moves else [])
 cmd += ["-t", f"{end:.2f}"]
 cmd += ["-filter_complex", ";".join(f), "-map", chain, "-r", str(FPS)] + ["-shortest", "-c:v", "libx264", "-crf", "22", "-preset", "veryfast", "-pix_fmt", "yuv420p", out]
