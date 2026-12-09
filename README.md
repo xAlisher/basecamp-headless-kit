@@ -169,6 +169,15 @@ git clone https://github.com/xAlisher/basecamp-headless-kit ~/basecamp-headless-
 ln -s ~/basecamp-headless-kit ~/.claude/skills/headless-basecamp-ui
 ```
 
+## Who uses it
+
+- **Names Wallet** ran its RFP-017 test rounds on the kit, on a Mac mini with parallel testers and a reviewer
+  checking screenshots against source. Their write-up is the best tour of the workflow:
+  https://nameswallet.app/basecamp-headless-kit/ (jef also wrote the macOS port, journeys and the isolation check).
+- **Field Wallet** uses it in its dev setup.
+
+Using it too? Open a PR adding a line here.
+
 ## License
 
 MIT, see `LICENSE`.
