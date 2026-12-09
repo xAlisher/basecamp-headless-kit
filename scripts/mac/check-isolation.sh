@@ -203,6 +203,24 @@ def parse_lshandlers_basecamp():
     return {"readable": True, "entries": matches, "sha1": digest}
 
 
+def real_basecamp_pids():
+    # A Basecamp started from an installed app bundle (not the kit's test binary) is the person's real one.
+    proc = subprocess.run(["/bin/ps", "-axo", "pid=,comm="], capture_output=True, text=True)
+    pids = []
+    for line in proc.stdout.splitlines():
+        parts = line.strip().split(None, 1)
+        # LogosBasecamp.bin and its logos_host module processes, from an installed LogosBasecamp.app.
+        if len(parts) == 2 and "/Applications/" in parts[1] and "LogosBasecamp.app/Contents/MacOS/" in parts[1]:
+            pids.append(int(parts[0]))
+    return pids
+
+
+def open_by(path):
+    # PIDs that hold this file open right now (read-only lsof query).
+    proc = subprocess.run(["/usr/sbin/lsof", "-t", "--", path], capture_output=True, text=True)
+    return sorted({int(x) for x in proc.stdout.split() if x.isdigit()})
+
+
 def take_snapshot():
     prefs = os.path.join(real_home, "Library", "Preferences")
     offline = os.path.join(
@@ -248,6 +266,7 @@ def take_snapshot():
             "tree": dir_stats(offline),
         },
         "launch_services_basecamp": parse_lshandlers_basecamp(),
+        "real_basecamp_pids": real_basecamp_pids(),
     }
 
 
@@ -388,8 +407,20 @@ else:
     all_rel = sorted(set(bo["files"]) | set(ao["files"]))
     if not all_rel and bo["exists"] == ao["exists"]:
         print(f"UNCHANGED (empty dir)  {off_root}")
+    real_pids = sorted(set(before.get("real_basecamp_pids", [])) | set(after.get("real_basecamp_pids", [])))
     for rel in all_rel:
-        report_file(os.path.join(off_root, rel), bo["files"].get(rel), ao["files"].get(rel))
+        full = os.path.join(off_root, rel)
+        a, b = bo["files"].get(rel), ao["files"].get(rel)
+        if a != b and real_pids:
+            # The real Basecamp writes its own QML LocalStorage (e.g. Feedback's draft queue) while the
+            # test runs. Prefs and LaunchServices stay strict; this folder is reported, not failed.
+            holders = [p for p in open_by(full) if p in real_pids]
+            who = f"open by the real Basecamp, pid {holders[0]}" if holders else "the real Basecamp was running"
+            print(f"CHANGED (not counted: {who})  {full}")
+            print(f"  before: {fmt_stat(a)}")
+            print(f"  after:  {fmt_stat(b)}")
+            continue
+        report_file(full, a, b)
 
 bl = before["launch_services_basecamp"]
 al = after["launch_services_basecamp"]
@@ -403,6 +434,11 @@ else:
     print(f"  after:  {al['entries'] or 'missing'}")
 
 print_test_domains(after["test_domains"])
+
+if after.get("real_basecamp_pids") or before.get("real_basecamp_pids"):
+    pids = sorted(set(before.get("real_basecamp_pids", [])) | set(after.get("real_basecamp_pids", [])))
+    print(f"\nWARNING: the real Basecamp was running during this check (pid {pids[0]}" + (f" and {len(pids) - 1} helper processes" if len(pids) > 1 else "") + ").")
+    print("  Its own QML LocalStorage writes are listed but not counted. Quit it for a strict check.")
 
 # List what appeared inside the run's redirected Library so we can confirm Qt wrote there instead.
 run_lib = os.path.join(run_dir, "home", "Library")
