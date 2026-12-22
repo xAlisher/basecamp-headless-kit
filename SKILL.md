@@ -309,6 +309,24 @@ $S/mac/check-isolation.sh check               # verify UNCHANGED (exit 1 on any 
 
 **No window at all:** `OFFSCREEN=1 bc-run-mac.sh start` uses Qt's offscreen platform. Clicks, `list`, screenshots and `app-audit.mjs` work, but icons (`LogosIcon`, which tints through `MultiEffect`) draw blank and the Mac title-bar strip is wrong, so use the normal window for films and anything about how icons look.
 
+## Runs for a user-journey board (bc-journeys): brief first
+
+When the run judges a step of the Basecamp user journeys (https://github.com/xAlisher/bc-journeys, a
+`runs/<date>/*.yaml` record comes out of it), load the step's brief **before** starting Basecamp, once per
+step, and keep it open for the whole run:
+
+```bash
+cd <bc-journeys> && python3 tools/brief.py <journey> <step> --platform linux
+```
+
+It prints the personas to play (their need and where they are in their life with Basecamp), the scenario
+file to follow, today's verdict, the UX rules that apply and, on steps that touch an app, the app guards.
+Play the first persona, as a newcomer (the scenario's stop rule), not as someone who read the source. The
+run record then carries `personas:` (ids, or `all`), `brief:` (the command you ran) and rule ids on every
+friction or block check (`rules: [UX-…]`, or `[none-fits]` with a one-line `none_fits:` reason); `python3
+build.py --status` in bc-journeys fails without them (runs/README.md, strict lint). Not to be confused with
+`scripts/journey.mjs` below, which replays a scripted flow with pass/fail checks.
+
 ## Journeys: fixed pass/fail checks of a user flow
 
 `scripts/journey.mjs` plays a journey (one command a line) against a running app and checks real outcomes after each step,
@@ -338,6 +356,7 @@ keep the journey and report the bug.
 window and every clipping parent (a scrolled-out list row is not on screen). Use `scrollto` for rows below the fold.
 
 ## Done means
-You looked at the screenshots, the audit is clean (or every finding is explained), the run is
+You looked at the screenshots, the audit is clean (or every finding is explained), for a journey run the
+record names its personas and cites rule ids on every friction or block check, the run is
 stopped, and anything only a human can check (real touch, real GNOME focus, look and feel) is
 listed for the user as a short "please try" list.
