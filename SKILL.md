@@ -66,6 +66,29 @@ Then **Read the PNGs**. A report with empty lists is not a look.
   shell (exit 144). Match the binary path / exact user dir with `ps … | awk`.
 - Never run tests on the user's display or kill their instances; they're on `wayland-0` /
   `~/.local/share/Logos` / their own `--user-dir`.
+- **Never background a headless compositor with a bare `&`.** Always launch it through
+  `scripts/headless-scope.sh`, which puts it in a transient systemd user scope:
+
+  ```bash
+  $S/headless-scope.sh up ui -- env -i ... dbus-run-session -- gnome-shell --headless ...
+  $S/headless-scope.sh ps   ui          # everything the compositor dragged in
+  $S/headless-scope.sh down ui          # kills the WHOLE tree, orphans included
+  ```
+
+  A compositor spawns helpers you never asked for and does not reap them: portals, `gvfs`
+  monitors, evolution factories, and — on GNOME Shell — its own `ibus-daemon`
+  (`libshell-14.so`, `ibusManager._spawn()`). Kill the compositor and they are reparented to
+  `systemd --user` and run forever. An orphaned `ibus-daemon` with no compositor to talk to
+  spins at ~97% CPU and leaks ~500 MB/min; measured on Wild, 2026-12-23.
+
+  `kill $SHELL_PID` cannot clean this up — by then the helpers are not its children.
+  `pkill -f ibus-daemon` would kill the user's real input method and break their typing.
+  A cgroup is the only handle that holds: **a process reparented to `systemd --user` does not
+  leave the cgroup it was forked into**, so stopping the scope still gets it.
+
+  Scope on the OUTSIDE, private bus on the INSIDE. `systemd-run --user` needs the login
+  session's bus; reversing them makes every `systemctl --user` call fail with
+  "Failed to retrieve unit state". `sway-up.sh` already does this (`down sway` to reclaim it).
 
 **Rendering**
 - Use the Wayland compositor, not `QT_QPA_PLATFORM=offscreen`: the software backend draws every

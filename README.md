@@ -51,6 +51,21 @@ node $S/ui.mjs "eval:backend.loadUiModule('lez_wallet_ui')" wait:5000 shot:app.p
 $S/bc-run.sh stop
 ```
 
+The compositor comes up on first use and is reused. It runs in a systemd user scope, so you
+can reclaim it — and everything it dragged in — at any time:
+
+```bash
+$S/headless-scope.sh list        # live kit scopes
+$S/headless-scope.sh ps   sway   # every process in the compositor's tree
+$S/headless-scope.sh down sway   # stop it, orphaned helper daemons included
+```
+
+Launch any other headless compositor the same way (`headless-scope.sh up <name> -- <cmd>`)
+rather than backgrounding it with `&`. A compositor spawns helpers it never reaps — portals,
+`gvfs` monitors, and on GNOME Shell an `ibus-daemon` that, once orphaned, spins at ~97% CPU
+and leaks ~500 MB/min with nothing left to talk to. The scope is what makes the whole tree
+killable; see the header of `scripts/headless-scope.sh`.
+
 ## First film
 
 ```bash

@@ -13,9 +13,24 @@ sock() { ls "$X"/sway-ipc.*.sock 2>/dev/null | head -1; }
 if [ -z "$(sock)" ] || ! pgrep -f -- "$SWAY -c $DIR/sway.conf" >/dev/null; then
   rm -f "$X"/sway-ipc.*.sock "$X"/wayland-*
   printf 'output HEADLESS-1 resolution 1600x900\ndefault_border none\n# lab / test windows float so --width/resize is respected\nfor_window [title="Logos Responsive Lab"] floating enable\n' > "$DIR/sway.conf"
-  env -i HOME="$HOME" PATH=/usr/bin:/bin XDG_RUNTIME_DIR="$X" WLR_BACKENDS=headless \
-      WLR_LIBINPUT_NO_DEVICES=1 WLR_RENDERER=pixman \
-      setsid nohup "$SWAY" -c "$DIR/sway.conf" > "$DIR/sway.log" 2>&1 < /dev/null &
+  # Launch inside a transient systemd user scope when we can, so `headless-scope.sh down
+  # sway` reclaims the WHOLE tree -- a compositor spawns helper daemons (portals, gvfs,
+  # and on GNOME an ibus-daemon) that outlive it and are unreachable by pid once orphaned.
+  # See headless-scope.sh for the incident this prevents. Falls back to the old bare
+  # setsid+nohup where there is no systemd user manager (macOS, containers), which still
+  # works -- it just leaves nothing to tear the tree down with.
+  SCOPE_SH="$(dirname "$0")/headless-scope.sh"
+  if [ -x "$SCOPE_SH" ] && command -v systemd-run >/dev/null 2>&1 \
+     && systemctl --user show -p Version >/dev/null 2>&1; then
+    "$SCOPE_SH" down sway >/dev/null 2>&1
+    "$SCOPE_SH" up sway -- env -i HOME="$HOME" PATH=/usr/bin:/bin XDG_RUNTIME_DIR="$X" \
+        WLR_BACKENDS=headless WLR_LIBINPUT_NO_DEVICES=1 WLR_RENDERER=pixman \
+        "$SWAY" -c "$DIR/sway.conf" >/dev/null || exit 1
+  else
+    env -i HOME="$HOME" PATH=/usr/bin:/bin XDG_RUNTIME_DIR="$X" WLR_BACKENDS=headless \
+        WLR_LIBINPUT_NO_DEVICES=1 WLR_RENDERER=pixman \
+        setsid nohup "$SWAY" -c "$DIR/sway.conf" > "$DIR/sway.log" 2>&1 < /dev/null &
+  fi
   for i in $(seq 1 50); do [ -n "$(sock)" ] && [ -S "$X/wayland-1" -o -S "$X/wayland-0" ] && break; sleep 0.2; done
 fi
 WD=$(cd "$X" && ls wayland-? 2>/dev/null | grep -v lock | head -1)
