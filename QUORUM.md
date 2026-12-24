@@ -69,6 +69,8 @@ record's `personas:`.
    it the other seats, known bugs, your opinion or, except for `logos-dev`, the source.
    The inspector is only their hands: `designer`, `newcomer` and `gamer` choose from what the screenshot shows, not
    from object names or `list`. Anything they do through `on:` or `eval:` that a person can't do is not a use.
+   Use a running app. On still screenshots the seats mostly agree: the gamer has nothing to click or time and the
+   newcomer can't test a guess. Stills are only good for a quick look; say so in the result.
 4. **Tally** the reports yourself (below). Open the screenshots behind every finding you pass on.
 
 Fewer seats is fine for a small change; say which ones sat. To add a seat, write the person in one line, then the
@@ -82,6 +84,7 @@ verdict: pass | friction | block     # could this person do the task?
 findings:                            # what they met, worst first
   - [block|friction] <screen>: <what they did> -> <what happened>. Expected: <…>. Shot: <png>
 suggestions: (max 3)
+only me: <the finding this person would notice and most people wouldn't; or "none">
 keep: <one thing that works for this person>
 in their words: "<one or two sentences>"
 not checked: <…>
@@ -95,6 +98,7 @@ or unsure. A finding without a screenshot or a log line goes under `not checked`
 **Two seats confirm a finding; one block is enough to be heard.**
 
 - **Confirmed:** two or more seats met the same problem (same cause, even if they word it differently).
+  If they rate it differently, use the worst rating and say who gave it.
 - **Block from one seat:** never outvoted. Reproduce it once: if it repeats it is confirmed, if not say so.
 - **One seat only, friction:** list it under that seat's name. It is that kind of person's problem, not noise.
 - **Disagreement:** when one seat's `keep` is another's finding, report both and leave the choice to the owner.
