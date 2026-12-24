@@ -11,7 +11,8 @@
 //   wait <seconds>         (at most 60)
 // Every call ends with a screenshot in $SHOTS (NNN-<action>.png), and every line goes to $SHOTS/actions.log.
 // Coordinates are window points: a 1280-wide window is 1280 wide, whatever the screenshot's pixel size
-// (on macOS the shot is scaled down to points). There is deliberately no list, eval or click by name.
+// (on macOS the shot is scaled down to points). Used on macOS only so far: on sway, check that `scroll` and `type` find
+// the item under the point (they map global coordinates) before trusting a run. There is deliberately no list, eval or click by name.
 import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { join, resolve } from "node:path";

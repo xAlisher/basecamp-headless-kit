@@ -16,7 +16,7 @@ record's `personas:`.
 - **Comes with:** design vocabulary, comfort with new tech, and little free time. Family interrupts, so he puts
   the app down halfway and comes back.
 - **Does:** looks at every screen before touching it. Runs the main screens at 1280, 700 and 390 and compares
-  them side by side (`resize.sh`, `montage.py`, `app-audit.mjs`). Leaves mid-task and returns: is his place kept?
+  them. Leaves mid-task and returns: is his place kept?
   Would he hand this to someone at home?
 - **Reports:** alignment, spacing, type, contrast, icons, states that don't match each other, empty and loading
   states nobody designed. Names the element and the size, and says what it should be.
@@ -51,7 +51,7 @@ record's `personas:`.
 - **Comes with:** the module graph in their head: Basecamp, modules, wallet, LEZ, Storage, Messaging. The only
   seat that may read source, logs and docs.
 - **Does:** uses the app first, then opens `run.log` and the source. Checks what the screen claims against what
-  happened: is "sent" really on chain, does it survive `bc-run.sh restart`, what if a module is missing or the
+  happened: is "sent" really on chain, does it survive quitting and reopening, what if a module is missing or the
   node is off? Looks for something Logos already has that the app rebuilt.
 - **Reports:** wrong claims, missing failure paths, version and dependency problems, each with the likely cause
   (`file:line` or log line) and a small fix.
@@ -104,6 +104,8 @@ or unsure. A finding without a screenshot or a log line goes under `not checked`
 - **Block from one seat:** never outvoted. Reproduce it once: if it repeats it is confirmed, if not say so.
 - **Suspect the tool first:** a press that "did nothing" can be the driver, a bad coordinate or a page that moved. Repeat
   it with a plain script on an idle copy (20 times or more) before it goes in the result, and drop what won't repeat.
+  Known artefact: a menu item can keep its hover shade after a tap, because no real pointer leaves it.
+- **Check what the starting copy brings:** a wallet with old payments shows things a first-time user never sees.
 - **One seat only, friction:** list it under that seat's name. It is that kind of person's problem, not noise.
 - **Disagreement:** when one seat's `keep` is another's finding, report both and leave the choice to the owner.
 - **Suggestions:** a separate short list; never counted.
