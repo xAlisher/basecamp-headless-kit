@@ -19,6 +19,7 @@ Scripts: `scripts/` in this kit (for Claude Code, link the kit as `~/.claude/ski
 | `resize.sh RUN W H` | float + resize only that run's window (sway matches by pid) |
 | `ui.mjs <steps…>` | drive it: `list`, `obj:<name>`, `props:<name>`, `eval:<js>`, `on:<name>::<js>`, `keys:<text>`, `typefile:<name>:<file>`, `touch:<name>:<ms>`, `xy:x,y`, `shot:<png>`, `wait:<ms>` |
 | `app-audit.mjs W H <rootObjectName>` | overflow past the right edge + tap targets < 44, in scene coordinates |
+| `person.mjs <action> …` | hands and eyes only, for quorum seats: `look`, `tap x y`, `double`, `type`, `enter`, `clear`, `scroll x y dy`, `wait`; times every tap, one numbered screenshot per call in `SHOTS` |
 | `montage.py out.png a.png b.png …` | side by side at real relative widths |
 | `state-strip.sh film.mp4 x y w h` | one crop per second of a state element (chip, banner), tiled: every frame must pass the acceptance check (GUIDE rule 6) |
 | `demo.sh <script.demo> <name>` | film a walkthrough: record, drive, burn in captions + tap rings (`DEMO_OUT`) |

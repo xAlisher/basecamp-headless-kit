@@ -67,8 +67,10 @@ record's `personas:`.
    own test account.
 3. **Brief each agent** with the task card, its own seat, the report form below and the kit's SKILL.md. Don't give
    it the other seats, known bugs, your opinion or, except for `logos-dev`, the source.
-   The inspector is only their hands: `designer`, `newcomer` and `gamer` choose from what the screenshot shows, not
-   from object names or `list`. Anything they do through `on:` or `eval:` that a person can't do is not a use.
+   Their only tool is `scripts/person.mjs`: look, tap, double, type, enter, clear, scroll, wait. It has no list, no
+   eval and no click by name on purpose, and it prints how long each tap took to change the screen. Wrap it with
+   the seat's port and `SHOTS`, plus a way to resize the window and to quit and reopen Basecamp.
+   A signing test: they open the approval sheet, judge it and press Reject, unless the card says to send.
    Use a running app. On still screenshots the seats mostly agree: the gamer has nothing to click or time and the
    newcomer can't test a guess. Stills are only good for a quick look; say so in the result.
 4. **Tally** the reports yourself (below). Open the screenshots behind every finding you pass on.
@@ -90,7 +92,7 @@ in their words: "<one or two sentences>"
 not checked: <…>
 ```
 
-`block` = this person can't finish, or loses something, or is told something false. `friction` = they finish, annoyed
+`block` = this person can't finish, or loses something (money, data, their way back in), or is told something false. `friction` = they finish, annoyed
 or unsure. A finding without a screenshot or a log line goes under `not checked`.
 
 ## The tally
@@ -100,11 +102,15 @@ or unsure. A finding without a screenshot or a log line goes under `not checked`
 - **Confirmed:** two or more seats met the same problem (same cause, even if they word it differently).
   If they rate it differently, use the worst rating and say who gave it.
 - **Block from one seat:** never outvoted. Reproduce it once: if it repeats it is confirmed, if not say so.
+- **Suspect the tool first:** a press that "did nothing" can be the driver, a bad coordinate or a page that moved. Repeat
+  it with a plain script on an idle copy (20 times or more) before it goes in the result, and drop what won't repeat.
 - **One seat only, friction:** list it under that seat's name. It is that kind of person's problem, not noise.
 - **Disagreement:** when one seat's `keep` is another's finding, report both and leave the choice to the owner.
 - **Suggestions:** a separate short list; never counted.
 
-The app passes the quorum when no confirmed block is open. Don't average the verdicts. All seats are the same model
+The app passes the quorum when no confirmed block is open. Don't average the verdicts, and read the findings before
+the verdict: in the first live test two rounds found the same main problems, but rated the same one `friction` once and
+`block` the next time. One round is enough to find the big things; run a second for a release, it finds a few more. All seats are the same model
 playing a part, so agreement is a strong hint, not proof: real people still go on the "please try" list.
 
 ```
