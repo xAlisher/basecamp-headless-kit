@@ -1,6 +1,6 @@
 ---
 name: headless-basecamp-ui
-description: Run, drive and screenshot Logos Basecamp (or any Qt/QML app with the Logos QML inspector) headlessly — on a private headless Wayland compositor, never the user's screen. Use to verify a UI change, reproduce a UI bug, test a layout at a given window size (phone 390 / tablet 700 / desktop 1280), click through screens, audit overflow and touch-target sizes, simulate touch / long-press, test desktop notifications, or run several isolated instances in parallel (multi-agent), or FILM a narrated walkthrough / demo video of a flow (cursor, captions, tap rings, offline Kokoro narration, restarts cut). Triggers: "test it headless", "screenshot Basecamp", "check it at 390", "click through", "verify the UI", "reproduce the freeze", "QML inspector", "record a demo", "film a walkthrough", "demo video", "narrated video".
+description: Run, drive and screenshot Logos Basecamp (or any Qt/QML app with the Logos QML inspector) headlessly — on a private headless Wayland compositor, never the user's screen. Use to verify a UI change, reproduce a UI bug, test a layout at a given window size (phone 390 / tablet 700 / desktop 1280), click through screens, audit overflow and touch-target sizes, simulate touch / long-press, test desktop notifications, or run several isolated instances in parallel (multi-agent), or have a QUORUM of different people (designer, newcomer, gamer, Logos dev) each use an app and compare what they met, or FILM a narrated walkthrough / demo video of a flow (cursor, captions, tap rings, offline Kokoro narration, restarts cut). Triggers: "test it headless", "screenshot Basecamp", "check it at 390", "click through", "verify the UI", "reproduce the freeze", "QML inspector", "run the quorum", "test it as different people", "record a demo", "film a walkthrough", "demo video", "narrated video".
 ---
 
 # Headless Basecamp UI
@@ -327,6 +327,13 @@ friction or block check (`rules: [UX-…]`, or `[none-fits]` with a one-line `no
 build.py --status` in bc-journeys fails without them (runs/README.md, strict lint). Not to be confused with
 `scripts/journey.mjs` below, which replays a scripted flow with pass/fail checks.
 
+## Quorum: the same task as different people
+
+For "run the quorum" or "test it as different people", read [QUORUM.md](QUORUM.md) first. Four seats
+(`designer`, `newcomer`, `gamer`, `logos-dev`) do the same task, one agent each, with its own `RUN`, `PORT` and
+profile copy, and without seeing each other's findings. Two seats confirm a finding; a block from one seat is
+always reported. Only `logos-dev` reads source or logs.
+
 ## Journeys: fixed pass/fail checks of a user flow
 
 `scripts/journey.mjs` plays a journey (one command a line) against a running app and checks real outcomes after each step,
@@ -357,6 +364,6 @@ window and every clipping parent (a scrolled-out list row is not on screen). Use
 
 ## Done means
 You looked at the screenshots, the audit is clean (or every finding is explained), for a journey run the
-record names its personas and cites rule ids on every friction or block check, the run is
-stopped, and anything only a human can check (real touch, real GNOME focus, look and feel) is
-listed for the user as a short "please try" list.
+record names its personas and cites rule ids on every friction or block check, for a quorum every seat's verdict is in
+the tally, the run is stopped, and anything only a human can check (real touch, real GNOME focus,
+look and feel) is listed for the user as a short "please try" list.

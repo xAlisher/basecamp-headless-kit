@@ -18,6 +18,8 @@ walkthrough videos for PRs (like the film on [LEZ wallet PR #65](https://github.
 3. **Films it** (`demo.sh`): a small script of steps (`open`, `tap`, `type`, `point`, `cap`, `say` …) is
    played while frames are grabbed; afterwards a cursor that glides between targets, tap rings, captions
    and an offline voice (Kokoro) are added, and app restarts are cut out.
+4. **Sends a quorum** ([QUORUM.md](QUORUM.md)): a designer, a newcomer, a gamer and a Logos dev each do the same
+   task alone, then their reports are compared.
 
 ## What you need
 
