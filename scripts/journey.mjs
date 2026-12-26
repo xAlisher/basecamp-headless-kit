@@ -14,6 +14,10 @@
 //   expectvisible <sel>           poll until a visible match exists
 //   expectgone <sel>              poll until no visible match exists
 //   expecteval <js>               poll until the expression in the first engine is truthy
+//   expectstays <ms> <sel> :: <js>  truthy now and at every look for that long (about 10 a second, so a shorter blink can slip by)
+//   expectstaysgone <ms> <sel>    no visible match now or at any look for that long (an error that must not flash up)
+//   settle [ms]                   wait until two screenshots in a row are identical, at most ms (default: the timeout); put it
+//                                 before a shot. A view with an endless animation never settles.
 //   timeout <ms>                  default timeout for the expect* commands that follow
 //   wait <ms>
 //   shot <name>                   screenshot to <out>/<journey>.<name>.png
@@ -93,6 +97,20 @@ const poll = async (what, fn) => {
   throw new Error(`timed out after ${TIMEOUT} ms waiting for ${what}${last ? ` (${last.slice(0, 160)})` : ""}`);
 };
 
+// The opposite of poll: every look must pass. The first one that doesn't is the failure, with the time it happened.
+const hold = async (ms, what, fn) => {
+  const t0 = Date.now(); let looks = 0;
+  for (;;) {
+    const at = Date.now() - t0;
+    if (!(await fn())) throw new Error(`${what} at ${at} ms (it had to hold for ${ms} ms; ${looks} looks were fine)`);
+    looks++;
+    if (Date.now() - t0 >= ms) return;
+    await sleep(100);
+  }
+};
+const splitMs = (s, usage) => { const m = /^(\d+)\s+(\S.*)$/.exec(s); if (!m) throw new Error(`usage: ${usage}`); return [+m[1], m[2]]; };
+const picture = async () => { const r = await app.screenshot(); return r.image || (r.result && r.result.image); };
+
 const cmds = {
   click: async (a) => { const r = await insp.send("click", { objectId: await need(a) }); if (r.error) throw new Error(r.error); },
   scrollto: async (a) => { await poll(`${a} to scroll into view`, async () => {
@@ -109,6 +127,18 @@ const cmds = {
   expectvisible: async (a) => { await poll(`${a} visible`, async () => !!(await findVisible(a))); },
   expectgone: async (a) => { await poll(`${a} gone`, async () => !(await findVisible(a))); },
   expecteval: async (a) => { await poll(a, async () => truthy(await evalOn(null, a))); },
+  expectstays: async (a) => { const [ms, rest] = splitMs(a, "expectstays <ms> <sel> :: <js>"); const [sel, js] = split2(rest);
+    await hold(ms, "not true", async () => { const id = await findVisible(sel); return !!id && truthy(await evalOn(id, wrap(js))); }); },
+  expectstaysgone: async (a) => { const [ms, sel] = splitMs(a, "expectstaysgone <ms> <sel>");
+    await hold(ms, "on screen", async () => !(await findVisible(sel))); },
+  settle: async (a) => { const most = a ? +a : TIMEOUT; if (!(most > 0)) throw new Error("usage: settle [ms]");
+    const t0 = Date.now(); let last = await picture();
+    for (;;) {
+      await sleep(250); const next = await picture();
+      if (next && next === last) return;
+      if (Date.now() - t0 >= most) throw new Error(`the picture was still changing after ${most} ms`);
+      last = next;
+    } },
   timeout: async (a) => { TIMEOUT = +a; },
   wait: async (a) => { await sleep(+a); },
   shot: async (a) => { await shot(a); },

@@ -147,13 +147,22 @@ shot home
 ```
 
 Commands: `step`, `click <sel>`, `clicktext`, `xy <x> <y>`, `set <sel> <text>`, `on <sel> :: <js>`, `eval <js>`,
-`expect <sel> :: <js>`, `expectvisible`, `expectgone`, `expecteval`, `scrollto <sel>`, `timeout <ms>`, `wait`, `shot`,
+`expect <sel> :: <js>`, `expectvisible`, `expectgone`, `expecteval`, `expectstays <ms> <sel> :: <js>`,
+`expectstaysgone <ms> <sel>`, `settle [ms]`, `scrollto <sel>`, `timeout <ms>`, `wait`, `shot`,
 `resize <W> <H>` (selectors: `name`, `name@N`, `name%Exact text`). The first failure stops the journey, saves
 `<journey>.FAIL.png` and names the step. Examples: `examples/journeys/`.
 
 Rules that keep journeys honest: every action is followed by a check that would fail if the action did nothing; wait for
 outcomes, not fixed sleeps; give network steps an explicit `timeout`; and if a journey fails because the app is broken,
 keep the journey and report the bug.
+
+**Once, or all the time?** `expect`, `expectvisible` and `expectgone` pass at the first look that fits, so an error that flashes
+up a second later goes unseen. `expectstays 3000 status :: text === "Connected"` and `expectstaysgone 3000 errorBanner` look
+about ten times a second for that long and fail at the first look that doesn't fit. A selector that matches nothing also
+"stays gone", so check with `expectvisible` first that the right page is up.
+
+**`settle` before `shot`:** it waits until two screenshots in a row are identical, so a list that is still filling or a page
+that is still sliding in isn't what gets saved. A view with an endless animation never settles; use `expect` there.
 
 **"Visible" means on screen.** `ui.mjs` and `journey.mjs` count an item as visible only if QML says so, its window is shown
 (a hidden Basecamp section keeps `visible: true`; only its window's visibility drops to 0) and its centre is inside the
