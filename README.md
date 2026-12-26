@@ -164,6 +164,14 @@ about ten times a second for that long and fail at the first look that doesn't f
 **`settle` before `shot`:** it waits until two screenshots in a row are identical, so a list that is still filling or a page
 that is still sliding in isn't what gets saved. A view with an endless animation never settles; use `expect` there.
 
+**Runner options** (`run-journeys.sh`; it also takes a single `.journey` file):
+
+- `REPEAT=5` runs each journey five times, each in a fresh copy. One that passes only sometimes is `FLAKY` and counts as a failure.
+- `JOURNEY_LIMIT=300` stops a journey after 300 seconds and reports `TIMEOUT` instead of `FAIL`: it says nothing about the app
+  yet, the computer may be overloaded or something hangs.
+- `EXPECT_FAIL=1` proves that a new journey can fail: run it with `BIN` / `PROFILE` at the version **without** the change. It
+  exits 0 only if every journey fails there in a check. A journey that passes on both versions doesn't test the change.
+
 **"Visible" means on screen.** `ui.mjs` and `journey.mjs` count an item as visible only if QML says so, its window is shown
 (a hidden Basecamp section keeps `visible: true`; only its window's visibility drops to 0) and its centre is inside the
 window and every clipping parent (a scrolled-out list row is not on screen). Use `scrollto` for rows below the fold.
