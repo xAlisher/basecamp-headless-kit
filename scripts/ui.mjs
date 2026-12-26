@@ -14,6 +14,7 @@
 //   touch:<objectName>:<ms>    a real touch press–hold–release on the match's centre (QtTest);
 //                              needs QtTest importable in the app (ENV="QML_IMPORT_PATH=<dir with QtTest>")
 //   shot:<path.png>            screenshot of the window (relative names go to $SHOTS or cwd)
+//   settle:<ms>                wait until two screenshots in a row are identical, at most <ms>; use it before shot:
 //   wait:<ms>
 // Prints one line per step. Exit 1 on the first error.
 import { readFileSync, writeFileSync } from "node:fs";
@@ -124,6 +125,17 @@ try {
       const out = arg.startsWith("/") ? arg : resolve(process.env.SHOTS || ".", arg);
       writeFileSync(out, Buffer.from(img, "base64"));
       console.log("shot", out, r.width, r.height);
+    } else if (kind === "settle") {
+      const most = +arg; if (!(most > 0)) throw new Error("usage: settle:<ms>");
+      const picture = async () => { const r = await app.screenshot(); return r.image || (r.result && r.result.image); };
+      const t0 = Date.now(); let last = await picture();
+      for (;;) {
+        await sleep(250); const next = await picture();
+        if (next && next === last) break;
+        if (Date.now() - t0 >= most) throw new Error(`the picture was still changing after ${most} ms`);
+        last = next;
+      }
+      console.log("settled after", Date.now() - t0, "ms");
     } else if (kind === "wait") {
       await sleep(+arg);
     } else {
