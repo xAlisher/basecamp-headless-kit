@@ -57,6 +57,10 @@ $S/bc-run.sh stop
 ```
 Then **Read the PNGs**. A report with empty lists is not a look.
 
+Many shots fit on one sheet with `montage.py --cols 3 sheet.png *.png`; it prints the scale they ended up at. Small text
+and edges can't be judged on a scaled sheet: `montage.py --crop X,Y,W,H --zoom 4 close.png *.png` shows the same spot of
+every shot enlarged.
+
 ## Rules (each one cost a debugging cycle)
 
 **Isolation**
